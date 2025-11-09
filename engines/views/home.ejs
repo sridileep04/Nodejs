@@ -1,0 +1,12 @@
+
+<%- include('components/header.ejs') %>
+
+<h1>This is Home Page</h1>
+<label>List of Products</label>
+
+<ul>
+    <% products.forEach(product=>{ %>
+        
+        <li><%= product.title %></li>
+    <% }) %>
+</ul>

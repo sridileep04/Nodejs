@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App</title>
+</head>
+
+<body>
+    <div id="user-list">
+        <h3>Online Users</h3>
+        <ul id="users"></ul>
+
+    </div>
+
+    <div id="chat"></div>
+
+    <form id="message-form">
+        <input type="text" id="message-input" placeholder="Enter your message" required />
+        <button type="submit">send</button>
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const chat = document.getElementById('chat');
+        const usersList = document.getElementById('users');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+
+        const username = prompt('Enter your username');
+
+        socket.emit("join", username);
+
+        socket.on("userjoined", (user) => {
+            addmessage(`${user} has joined the chat`);
+        });
+
+        socket.on("userLeft",(user)=>{
+            addmessage(`This user ${user} has left the chat`);
+        })
+
+        socket.on("userList", (users) => {
+            usersList.innerHTML = users.map(user => `<li>${user}</li>`).join("");
+        });
+
+        socket.on("chatmessage", (message) => {
+            addmessage(`${message.username}:${message.text}`)
+        });
+
+        messageForm.addEventListener('submit', (event) => {
+            event.preventDefault();       //Every time page wont refresh
+            const exactMessageText = messageInput.value.trim();
+            if (exactMessageText) {
+                socket.emit('chatmessage', {
+                    username, text: exactMessageText
+                });
+                messageInput.value = '';
+            }
+        })
+
+        function addmessage(input) {
+            const messageElement = document.createElement("div");
+            messageElement.textContent = input;
+            chat.appendChild(messageElement);
+
+            //scroll to the bottom of the chat
+            chat.scrollTop = chat.scrollHeight;
+
+        }
+    </script>
+</body>
+
+</html>
